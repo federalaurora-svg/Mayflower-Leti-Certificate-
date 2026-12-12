@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mayflower LETI Certifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12161d;--panel:#1b232d;--bd:#2b3644;--slate:#2f4157;--slate2:#3a5068;--red:#8a1c1c;--tx:#e8ecf2;--mu:#98a2b3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Roboto,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px}
+h1,h2,.lbl,.btn{font-family:"Roboto Condensed",Roboto,sans-serif;text-transform:uppercase}
+h1{font-size:1.9rem;letter-spacing:.5px;margin:0}
+.sub{color:var(--mu);font-size:.9rem;margin:2px 0 18px}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.lbl{font-size:.75rem;font-weight:700;letter-spacing:.5px;margin:0 0 10px;display:block}
+.btn{display:inline-block;background:var(--slate);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.5px;padding:14px 22px;border-radius:8px;border:1px solid var(--slate2)}
+.btn:hover{background:var(--slate2)}
+.cert{border:1px solid var(--bd);background:#fff;color:#222;border-radius:2px;overflow:hidden;margin-bottom:16px}
+.cert .hd{background:var(--slate);color:#fff;text-align:center;padding:14px 8px}
+.cert .hd b{display:block;font:700 1.15rem "Roboto Condensed",sans-serif;letter-spacing:2px;text-transform:uppercase}
+.cert .hd span{font:400 .7rem "Roboto Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#cfd7e2}
+.cert .bd{padding:26px 16px;text-align:center}
+.cert .bd small{font:400 .75rem "Roboto Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#7a4a4a}
+.cert .bd strong{display:block;font:700 1.35rem "Roboto Condensed",sans-serif;letter-spacing:1.5px;color:var(--red);margin:8px 0}
+.cert .ft{background:var(--slate);color:#fff;text-align:center;font:400 .8rem "Roboto Condensed",sans-serif;letter-spacing:2px;padding:8px}
+.it{border-top:1px solid var(--bd);padding:12px 0}.it:first-child{border:0}
+.m{color:var(--mu);font-size:.88rem}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font:700 .72rem "Roboto Condensed",sans-serif;text-transform:uppercase;border:1px solid var(--slate2);color:#b9c7d9}
+</style></head><body><main>
+<h1>Mayflower LETI Requests</h1>
+<p class="sub">Request your Law Enforcement Training Institute certification.</p>
+
+<div class="cert">
+  <div class="hd"><b>Mayflower Law Enforcement Training Institute</b><span>Certification requests</span></div>
+  <div class="bd"><small>Transferring officers</small><strong>Law Enforcement Training Institute</strong>
+  <div style="font-size:.9rem;color:#444">Submit your details and proof of LETI cert. Staff will review your request.</div></div>
+  <div class="ft">Requests · LETI</div>
+</div>
+
+<div class="panel">
+  <span class="lbl">Start a request</span>
+  <a class="btn" id="go" href="#">Request LETI certification</a>
+</div>
+
+<div class="panel"><span class="lbl">Open requests</span><div id="q" class="m">Loading…</div></div>
+
+<script>
+var h=location.hostname,p=location.pathname.split("/")[1];
+var owner=h.endsWith(".github.io")?h.split(".")[0]:"",repo=p||"";
+if(owner&&repo){
+  document.getElementById("go").href="https://github.com/"+owner+"/"+repo+"/issues/new?template=leti-cert-request.yml";
+  fetch("https://api.github.com/repos/"+owner+"/"+repo+"/issues?state=open&per_page=50").then(function(r){return r.json()}).then(function(a){
+    var q=document.getElementById("q");q.textContent="";
+    a=a.filter(function(i){return !i.pull_request});
+    if(!a.length){q.textContent="No open requests.";return}
+    a.forEach(function(i){
+      var d=document.createElement("div");d.className="it";
+      var t=document.createElement("strong");t.textContent=i.title.replace("[LETI Request] ","");
+      var g=document.createElement("span");g.className="tag";g.textContent=i.labels.map(function(l){return l.name}).join(", ")||"pending";
+      var m=document.createElement("div");m.className="m";m.textContent=new Date(i.created_at).toLocaleDateString();
+      d.appendChild(t);d.appendChild(g);d.appendChild(m);q.appendChild(d)});
+  }).catch(function(){document.getElementById("q").textContent="Could not load requests."});
+}else{
+  document.getElementById("q").textContent="Deploy this on GitHub Pages to see the live queue.";
+}
+</script></main></body></html>
