@@ -25,6 +25,10 @@ h1{font-size:1.9rem;letter-spacing:.5px;margin:0}
 .cert .bd small{font:400 .75rem "Roboto Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#7a4a4a}
 .cert .bd strong{display:block;font:700 1.35rem "Roboto Condensed",sans-serif;letter-spacing:1.5px;color:var(--red);margin:8px 0}
 .cert .ft{background:var(--slate);color:#fff;text-align:center;font:400 .8rem "Roboto Condensed",sans-serif;letter-spacing:2px;padding:8px}
+.fl{display:block;font:700 .75rem "Roboto Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0 0 14px}
+.fl input{display:block;width:100%;margin-top:6px;padding:11px;background:#12161d;color:var(--tx);border:1px solid var(--bd);border-radius:8px;font:400 1rem Roboto,sans-serif;text-transform:none;letter-spacing:0}
+.ck{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}.ck label{font-size:.95rem}
+button.btn{cursor:pointer;font-size:1rem}
 .it{border-top:1px solid var(--bd);padding:12px 0}.it:first-child{border:0}
 .m{color:var(--mu);font-size:.88rem}
 .tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font:700 .72rem "Roboto Condensed",sans-serif;text-transform:uppercase;border:1px solid var(--slate2);color:#b9c7d9}
@@ -39,30 +43,36 @@ h1{font-size:1.9rem;letter-spacing:.5px;margin:0}
   <div class="ft">Requests · LETI</div>
 </div>
 
-<div class="panel">
-  <span class="lbl">Start a request</span>
-  <a class="btn" id="go" href="#">Request LETI certification</a>
-</div>
-
-<div class="panel"><span class="lbl">Open requests</span><div id="q" class="m">Loading…</div></div>
-
+<form class="panel" id="f">
+  <span class="lbl">Request LETI certification</span>
+  <label class="fl">Roblox username<input name="Roblox username" required></label>
+  <label class="fl">Department employed with<input name="Department" required></label>
+  <label class="fl">Department rank<input name="Rank" required></label>
+  <span class="fl">Transferring from where</span>
+  <div class="ck">
+    <label><input type="checkbox" name="Transferring from" value="Dalton County"> Dalton County</label>
+    <label><input type="checkbox" name="Transferring from" value="State of Ridgeway"> State of Ridgeway</label>
+    <label><input type="checkbox" name="Transferring from" value="Clark County"> Clark County</label>
+    <label><input type="checkbox" name="Transferring from" value="State of Firestone"> State of Firestone</label>
+    <label><input type="checkbox" name="Transferring from" value="Harrison County"> Harrison County</label>
+  </div>
+  <label class="fl">Proof of LETI cert (link to screenshot)<input name="Proof of LETI cert" type="url" placeholder="https://" required></label>
+  <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+  <button class="btn" type="submit" id="sb">Submit request</button>
+  <div id="msg" class="m" style="margin-top:12px"></div>
+</form>
 <script>
-var h=location.hostname,p=location.pathname.split("/")[1];
-var owner=h.endsWith(".github.io")?h.split(".")[0]:"",repo=p||"";
-if(owner&&repo){
-  document.getElementById("go").href="https://github.com/"+owner+"/"+repo+"/issues/new?template=leti-cert-request.yml";
-  fetch("https://api.github.com/repos/"+owner+"/"+repo+"/issues?state=open&per_page=50").then(function(r){return r.json()}).then(function(a){
-    var q=document.getElementById("q");q.textContent="";
-    a=a.filter(function(i){return !i.pull_request});
-    if(!a.length){q.textContent="No open requests.";return}
-    a.forEach(function(i){
-      var d=document.createElement("div");d.className="it";
-      var t=document.createElement("strong");t.textContent=i.title.replace("[LETI Request] ","");
-      var g=document.createElement("span");g.className="tag";g.textContent=i.labels.map(function(l){return l.name}).join(", ")||"pending";
-      var m=document.createElement("div");m.className="m";m.textContent=new Date(i.created_at).toLocaleDateString();
-      d.appendChild(t);d.appendChild(g);d.appendChild(m);q.appendChild(d)});
-  }).catch(function(){document.getElementById("q").textContent="Could not load requests."});
-}else{
-  document.getElementById("q").textContent="Deploy this on GitHub Pages to see the live queue.";
-}
-</script></main></body></html>
+var ENDPOINT="https://formspree.io/f/mqpbpwgp";
+document.getElementById("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var f=e.target,b=document.getElementById("sb"),m=document.getElementById("msg");
+  
+  b.disabled=true;m.textContent="Sending…";
+  fetch(ENDPOINT,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"}}).then(function(r){
+    if(r.ok){f.reset();m.textContent="Request submitted. Staff will review it.";}
+    else{m.textContent="Something went wrong. Try again.";}
+    b.disabled=false;
+  }).catch(function(){m.textContent="Couldn't send your request. Try again.";b.disabled=false});
+});
+</script>
+</main></body></html>
